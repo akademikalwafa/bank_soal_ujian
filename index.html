@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1E3A5F">
+<title>Ujian Kampus — STIS Al Wafa</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231E3A5F'/%3E%3Cpath d='M9 22V10h6a4 4 0 010 8h-3' stroke='%23F5A623' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="splash"><div class="sp1"></div></div>
+
+<section id="login" hidden>
+  <form class="lcard" id="loginForm" autocomplete="on">
+    <div class="logo"><i data-ic="file-pen-line"></i></div>
+    <h1 class="center" style="font-size:22px">Ujian Kampus</h1>
+    <p class="center muted small mb16" style="margin-top:4px">STIS Al Wafa · Setting &amp; Bank Soal Ujian</p>
+    <div class="col">
+      <label class="f">Email<input class="in" id="lEmail" type="email" inputmode="email" autocomplete="username" placeholder="nama@email.com" required></label>
+      <label class="f">PIN
+        <span style="position:relative;display:block"><input class="in" id="lPin" type="password" autocomplete="current-password" placeholder="PIN Anda" required style="padding-right:44px"><button type="button" class="btn ghost icon sm" data-act="togglePin" style="position:absolute;right:4px;top:5px" aria-label="Tampilkan PIN"><i data-ic="eye"></i></button></span>
+      </label>
+      <div class="alert err" id="lErr" hidden></div>
+      <button class="btn" id="lBtn" type="submit" style="height:44px">Masuk</button>
+      <p class="muted small center">Lupa PIN? Hubungi Admin. Dosen mendapat PIN dari Admin.</p>
+    </div>
+    <p class="center xs muted mt24">by <a href="https://www.tiktok.com/@khoirulfajar.id" target="_blank" rel="noopener">@khoirulfajar.id</a></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <aside id="side">
+    <div class="brand"><span class="lg"><i data-ic="file-pen-line"></i></span><span>Ujian Kampus</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot"><div id="meBox" style="word-break:break-all"></div><button data-act="logout">Keluar</button><div class="mt8 xs">v3.0 · by <a href="https://www.tiktok.com/@khoirulfajar.id" target="_blank" rel="noopener" style="color:#fff">@khoirulfajar.id</a></div></div>
+  </aside>
+  <div id="scrim" data-act="navClose"></div>
+  <header id="top">
+    <button class="btn ghost icon" id="burger" data-act="navOpen" aria-label="Menu"><i data-ic="menu"></i></button>
+    <div class="ttl" id="pageTitle"></div><span class="sp"></span>
+    <span class="badge b-info" id="periodeBadge" title="Periode aktif"></span>
+    <span class="syncdot" id="syncdot" title="Status sinkron"></span>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="modal-root"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+</body>
+</html>
