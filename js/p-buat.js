@@ -48,13 +48,17 @@
   function meta() {
     var r = row() || {}, m = B.manual, ar = isArab(), per = UK.periode(), dig = digCfg();
     var kopKey = B.jenis + (ar ? '_AR' : '');
+    var iso = r['TGL_' + B.jenis], tg;
+    if (m.hari || m.tanggal) tg = { hari: m.hari || (ar && r.HARI_ARAB) || r.HARI || '', tanggal: m.tanggal || '' };
+    else if (UK.tglParts(iso)) tg = { hari: '', tanggal: UK.fmtTgl(iso, ar) };
+    else tg = { hari: (ar && r.HARI_ARAB) || r.HARI || '', tanggal: '' };
     return {
       jenis: B.jenis, ta: per.ta + ' ' + per.smt, per: per, dig: dig, logo: dig && B.kops ? (B.kops.LOGO || '') : '',
       kop: !dig && B.kopOn && B.kops ? (B.kops[kopKey] || B.kops[B.jenis] || '') : '',
       mk: m.mk || (ar && r.MATKUL_ARAB) || r.MATA_KULIAH || '', dosen: m.dosen || (ar && r.DOSEN_ARAB) || r.DOSEN_1 || '',
       kelas: m.kelas || r.KELAS || '', smtNo: String(m.smt || r.SMT || '').replace(/\D+/g, '') || '', prodi: r.PRODI || m.prodi || '',
       smt: (m.smt || r.SMT) ? (ar ? 'الفصل ' : 'Smt ') + (m.smt || r.SMT) : '',
-      hari: m.hari || (ar && r.HARI_ARAB) || r.HARI || '', tanggal: m.tanggal || '', waktu: m.waktu || (ar && r.WAKTU_ARAB) || r.WAKTU || '',
+      hari: tg.hari, tanggal: tg.tanggal, waktu: m.waktu || (ar && r.WAKTU_ARAB) || r.WAKTU || '',
       sifat: m.sifat || (dig && dig.sifat) || 'Tutup Buku'
     };
   }

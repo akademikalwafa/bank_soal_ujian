@@ -384,7 +384,7 @@
     var jenis = meta.jenis === 'UAS' ? L.uas : L.uts;
     h += '<div style="text-align:center;font-weight:700;margin:6px 0 2px;font-size:1.08em">' + esc(jenis) + (meta.ta ? ' — ' + esc(meta.ta) : '') + '</div>';
     function row(k, v) { return v ? '<tr><td class="k">' + k + '</td><td class="c">:</td><td>' + (hasAr(v) ? arHtml(v) : esc(v)) + '</td></tr>' : ''; }
-    var waktu = [meta.hari, meta.waktu].filter(Boolean).join(rtl ? ' / ' : ', ');
+    var waktu = [meta.hari, meta.tanggal, meta.waktu].filter(Boolean).join(rtl ? ' / ' : ', ');
     h += '<table class="pp-id">' + row(L.mk, meta.mk) + row(L.dsn, meta.dosen) + row(L.cls + ' / ' + L.lvl, [meta.kelas, meta.smt].filter(Boolean).join(' / ')) + row(L.day, waktu) + '</table><hr class="pp-rule">';
     return h;
   }

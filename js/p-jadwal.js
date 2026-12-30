@@ -1,7 +1,7 @@
 /* Data Jadwal — tabel dapat disunting langsung; simpan sekali (1 panggilan), impor Excel/CSV */
 (function () {
   var UK = window.UK, esc = UK.esc, ic = UK.ic, D = UK.D, Acts = UK.Acts;
-  var COLS = ['SMT', 'KELAS', 'MATA_KULIAH', 'DOSEN_1', 'HARI', 'WAKTU', 'PRODI'];
+  var COLS = ['SMT', 'KELAS', 'MATA_KULIAH', 'DOSEN_1', 'HARI', 'WAKTU', 'TGL_UTS', 'TGL_UAS', 'PRODI'];
   var ARCOLS = ['MATKUL_ARAB', 'DOSEN_ARAB', 'HARI_ARAB', 'WAKTU_ARAB'];
   var HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Ahad'];
   var HARI_AR = { senin: 'الاثنين', selasa: 'الثلاثاء', rabu: 'الأربعاء', kamis: 'الخميس', jumat: 'الجمعة', sabtu: 'السبت', ahad: 'الأحد', minggu: 'الأحد' };
@@ -15,7 +15,7 @@
   }
   function dosenByName(n) { var k = normNama(n); if (!k) return null; return (D.dosen || []).filter(function (d) { return normNama(d.nama) === k || normNama(d.namaArab) === k; })[0] || null; }
   function copyRows() { return (D.jadwal || []).map(function (r) { return Object.assign({ _k: UK.uuid() }, r); }); }
-  function blank() { var o = { _k: UK.uuid(), _new: 1 }; ['ID', 'SMT', 'KELAS', 'MATA_KULIAH', 'DOSEN_1', 'DOSEN_2', 'HARI', 'WAKTU', 'MATKUL_ARAB', 'DOSEN_ARAB', 'PRODI', 'HARI_ARAB', 'WAKTU_ARAB', 'DOSEN_1_EMAIL', 'MK_ID'].forEach(function (k) { o[k] = ''; }); o.KELAS = 'Reguler'; return o; }
+  function blank() { var o = { _k: UK.uuid(), _new: 1 }; ['ID', 'SMT', 'KELAS', 'MATA_KULIAH', 'DOSEN_1', 'DOSEN_2', 'HARI', 'WAKTU', 'MATKUL_ARAB', 'DOSEN_ARAB', 'PRODI', 'HARI_ARAB', 'WAKTU_ARAB', 'DOSEN_1_EMAIL', 'MK_ID', 'TGL_UTS', 'TGL_UAS'].forEach(function (k) { o[k] = ''; }); o.KELAS = 'Reguler'; return o; }
   function filtered() {
     var q = UK.norm(st.q);
     return st.rows.filter(function (r) {
@@ -33,6 +33,7 @@
     if (f === 'KELAS') return '<select class="in sm" data-ch="jEdit" data-k="' + k + '" data-f="KELAS">' + UK.KELAS.concat(UK.KELAS.indexOf(r.KELAS) === -1 && r.KELAS ? [r.KELAS] : []).map(function (o) { return '<option' + (o === r.KELAS ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
     if (f === 'PRODI') return '<select class="in sm" data-ch="jEdit" data-k="' + k + '" data-f="PRODI"><option value="">—</option>' + UK.PRODI.map(function (o) { return '<option' + (o === r.PRODI ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
     if (f === 'HARI') return '<select class="in sm" data-ch="jEdit" data-k="' + k + '" data-f="HARI"><option value=""></option>' + HARI.map(function (o) { return '<option' + (o === r.HARI ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
+    if (f === 'TGL_UTS' || f === 'TGL_UAS') return '<input type="date" class="in sm" style="width:140px" data-ch="jEdit" data-k="' + k + '" data-f="' + f + '" value="' + (UK.tglParts(r[f]) ? v : '') + '" title="' + esc(UK.fmtTgl(r[f]) || 'Pilih tanggal') + '">';
     var w = { SMT: 'width:62px', WAKTU: 'width:110px', MATA_KULIAH: 'min-width:220px', DOSEN_1: 'min-width:200px', WAKTU_ARAB: 'width:110px' }[f] || 'min-width:150px';
     var ar = /ARAB/.test(f) ? ' dir="rtl" class="in sm ar"' : ' class="in sm"';
     return '<input' + ar + ' style="' + w + '" data-in="jEdit" data-k="' + k + '" data-f="' + f + '" value="' + v + '"' + (f === 'DOSEN_1' ? ' list="dlDosenJ"' : '') + '>';
@@ -40,7 +41,7 @@
   function body(el) {
     var list = filtered(), pages = Math.max(1, Math.ceil(list.length / st.per)); if (st.page > pages) st.page = pages;
     var cols = COLS.concat(st.arab ? ARCOLS : []), slice = list.slice((st.page - 1) * st.per, st.page * st.per);
-    var heads = { SMT: 'Smt', KELAS: 'Kelas', MATA_KULIAH: 'Mata Kuliah', DOSEN_1: 'Dosen', HARI: 'Hari', WAKTU: 'Waktu', PRODI: 'Prodi', MATKUL_ARAB: 'المادة', DOSEN_ARAB: 'المدرس', HARI_ARAB: 'اليوم', WAKTU_ARAB: 'الوقت' };
+    var heads = { SMT: 'Smt', KELAS: 'Kelas', MATA_KULIAH: 'Mata Kuliah', DOSEN_1: 'Dosen', HARI: 'Hari', WAKTU: 'Waktu', TGL_UTS: 'Tgl UTS', TGL_UAS: 'Tgl UAS', PRODI: 'Prodi', MATKUL_ARAB: 'المادة', DOSEN_ARAB: 'المدرس', HARI_ARAB: 'اليوم', WAKTU_ARAB: 'الوقت' };
     UK.$('#jBody', el).innerHTML = slice.length ?
       '<div class="tw"><table class="t"><thead><tr><th style="width:36px">#</th>' + cols.map(function (c) { return '<th>' + heads[c] + '</th>'; }).join('') + '<th>Status</th><th></th></tr></thead><tbody>' +
       slice.map(function (r, i) { return '<tr data-k="' + esc(r._k) + '"><td class="muted">' + ((st.page - 1) * st.per + i + 1) + '</td>' + cols.map(function (c) { return '<td>' + cell(r, c) + '</td>'; }).join('') + '<td class="st">' + statusOf(r) + '</td><td class="acts"><button class="btn ghost icon sm" data-act="jDup" data-k="' + esc(r._k) + '" title="Gandakan">' + ic('copy', 'sm') + '</button><button class="btn ghost icon sm" data-act="jDel" data-k="' + esc(r._k) + '" title="Hapus">' + ic('trash-2', 'sm') + '</button></td></tr>'; }).join('') +
@@ -57,7 +58,7 @@
     render: function (el) {
       st.rows = copyRows(); st.sig = S_ver();
       var smts = {}; st.rows.forEach(function (r) { if (r.SMT !== '') smts[r.SMT] = 1; });
-      el.innerHTML = '<div class="row wrap mb16"><div><h1>Data Jadwal</h1><p class="muted">Sumber nama mata kuliah, dosen, hari &amp; waktu untuk lembar soal dan label.</p></div><span class="sp"></span>' +
+      el.innerHTML = '<div class="row wrap mb16"><div><h1>Data Jadwal</h1><p class="muted">Sumber nama mata kuliah, dosen, hari, tanggal ujian &amp; waktu untuk lembar soal dan label.</p></div><span class="sp"></span>' +
         '<button class="btn sec" data-act="jImport">' + ic('file-up') + 'Impor Excel/CSV</button><button class="btn sec" data-act="jExport">' + ic('file-down') + 'Unduh Excel</button><button class="btn sec" data-act="jAdd">' + ic('plus') + 'Tambah Baris</button><button class="btn" id="jSave" data-act="jSave" disabled>' + ic('save') + 'Simpan</button></div>' +
         '<div class="alert warn mb16" id="jDirty" hidden>' + ic('triangle-alert') + '<div>Ada perubahan yang belum disimpan.</div></div>' +
         '<div class="card pad0"><div class="row wrap" style="padding:14px 16px;border-bottom:1px solid var(--border)"><input class="in" style="max-width:260px" data-in="jQ" placeholder="Cari mata kuliah / dosen…">' +
@@ -115,7 +116,7 @@
   };
 
   /* ---- impor / ekspor ---- */
-  var ALIAS = { SMT: ['smt', 'semester', 'sem'], KELAS: ['kelas', 'class'], MATA_KULIAH: ['matakuliah', 'matkul', 'mk', 'namamatakuliah', 'mata_kuliah'], DOSEN_1: ['dosen', 'dosen1', 'dosenpengampu', 'namadosen', 'dosen_1'], HARI: ['hari'], WAKTU: ['waktu', 'jam'], PRODI: ['prodi', 'programstudi', 'jurusan'], MATKUL_ARAB: ['matkularab', 'matakuliaharab', 'المادة'], DOSEN_ARAB: ['dosenarab', 'المدرس'], HARI_ARAB: ['hariarab', 'اليوم'], WAKTU_ARAB: ['waktuarab', 'الوقت'] };
+  var ALIAS = { SMT: ['smt', 'semester', 'sem'], KELAS: ['kelas', 'class'], MATA_KULIAH: ['matakuliah', 'matkul', 'mk', 'namamatakuliah', 'mata_kuliah'], DOSEN_1: ['dosen', 'dosen1', 'dosenpengampu', 'namadosen', 'dosen_1'], HARI: ['hari'], WAKTU: ['waktu', 'jam'], TGL_UTS: ['tgluts', 'tanggaluts', 'tglutsiso', 'utstanggal'], TGL_UAS: ['tgluas', 'tanggaluas', 'tgluasiso', 'uastanggal'], PRODI: ['prodi', 'programstudi', 'jurusan'], MATKUL_ARAB: ['matkularab', 'matakuliaharab', 'المادة'], DOSEN_ARAB: ['dosenarab', 'المدرس'], HARI_ARAB: ['hariarab', 'اليوم'], WAKTU_ARAB: ['waktuarab', 'الوقت'] };
   Acts.jImport = function () { UK.$('#jFile').click(); };
   function importFile(f) {
     UK.toast('Membaca ' + esc(f.name) + '…', 'info', 1500);
@@ -125,7 +126,16 @@
       var head = aoa[0].map(function (h) { return UK.norm(h); }), map = {};
       Object.keys(ALIAS).forEach(function (k) { var i = head.findIndex(function (h) { return ALIAS[k].map(UK.norm).indexOf(h) > -1; }); if (i > -1) map[k] = i; });
       if (map.MATA_KULIAH === undefined) throw new Error('Kolom "Mata Kuliah" tidak ditemukan. Judul kolom yang dikenali: ' + ['Smt', 'Kelas', 'Mata Kuliah', 'Dosen', 'Hari', 'Waktu', 'Prodi'].join(', ') + '.');
-      var rows = aoa.slice(1).filter(function (r) { return r.join('').trim() !== ''; }).map(function (r) { var o = blank(); Object.keys(map).forEach(function (k) { o[k] = String(r[map[k]] == null ? '' : r[map[k]]).trim(); }); if (!o.KELAS) o.KELAS = 'Reguler'; o.PRODI = (function (p) { var u = p.toUpperCase(); if (UK.PRODI.indexOf(u) > -1) return u; var s = UK.norm(p); return /hukumekonomi/.test(s) ? 'HES' : /ekonomisyar/.test(s) ? 'ES' : /pendidikanagama/.test(s) ? 'PAI' : /quran|tafsir/.test(s) ? 'IAT' : ''; })(o.PRODI); var d = dosenByName(o.DOSEN_1); if (d) { o.DOSEN_1_EMAIL = d.email; if (!o.DOSEN_ARAB) o.DOSEN_ARAB = d.namaArab || ''; } return o; });
+      var BLN = { januari: 1, februari: 2, maret: 3, april: 4, mei: 5, juni: 6, juli: 7, agustus: 8, september: 9, oktober: 10, november: 11, desember: 12 };
+      function isoTgl(x) {
+        if (x == null || x === '') return ''; var t = String(x).trim(), m;
+        if (typeof x === 'number' || /^\d{5}$/.test(t)) { var d = new Date(Math.round((+x - 25569) * 86400000)); return isNaN(d) ? '' : d.toISOString().slice(0, 10); }
+        if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t))) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+        if ((m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(t))) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+        if ((m = /(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/.exec(t)) && BLN[m[2].toLowerCase()]) return m[3] + '-' + ('0' + BLN[m[2].toLowerCase()]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+        return '';
+      }
+      var rows = aoa.slice(1).filter(function (r) { return r.join('').trim() !== ''; }).map(function (r) { var o = blank(); Object.keys(map).forEach(function (k) { o[k] = String(r[map[k]] == null ? '' : r[map[k]]).trim(); }); o.TGL_UTS = isoTgl(r[map.TGL_UTS]); o.TGL_UAS = isoTgl(r[map.TGL_UAS]); if (!o.KELAS) o.KELAS = 'Reguler'; o.PRODI = (function (p) { var u = p.toUpperCase(); if (UK.PRODI.indexOf(u) > -1) return u; var s = UK.norm(p); return /hukumekonomi/.test(s) ? 'HES' : /ekonomisyar/.test(s) ? 'ES' : /pendidikanagama/.test(s) ? 'PAI' : /quran|tafsir/.test(s) ? 'IAT' : ''; })(o.PRODI); var d = dosenByName(o.DOSEN_1); if (d) { o.DOSEN_1_EMAIL = d.email; if (!o.DOSEN_ARAB) o.DOSEN_ARAB = d.namaArab || ''; } return o; });
       UK.modal({
         title: 'Impor jadwal', html: '<p><b>' + rows.length + '</b> baris terbaca dari <b>' + esc(f.name) + '</b>.</p><p class="muted small mt8">Kolom dikenali: ' + Object.keys(map).map(function (k) { return '<span class="badge b-info">' + k + '</span>'; }).join(' ') + '</p><p class="mt16">Mau diapakan?</p>',
         actions: [{ label: 'Batal', cls: 'sec' }, { label: 'Ganti semua jadwal', cls: 'sec', fn: function () { st.rows = rows; fin(); } }, { label: 'Tambahkan ke jadwal', fn: function () { st.rows = rows.concat(st.rows); fin(); } }]

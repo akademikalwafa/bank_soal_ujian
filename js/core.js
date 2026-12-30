@@ -35,6 +35,16 @@
   UK.fsize = function (n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
   UK.periode = function () { try { var p = JSON.parse((D.pengaturan || {}).PERIODE_AKTIF || '{}'); return { ta: p.ta || '', smt: p.smt || '' }; } catch (e) { return { ta: '', smt: '' }; } };
   UK.periodeKey = function () { var p = UK.periode(); return p.ta + ' ' + p.smt; };
+  /* tanggal ujian: ISO 'yyyy-mm-dd' → 'Senin, 2 November 2026' / 'الاثنين، ٢ نوفمبر ٢٠٢٦' (hari dihitung dari tanggalnya) */
+  var BLN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], HRI_ID = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  var BLN_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], HRI_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  UK.tglParts = function (iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); if (!m) return null; var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return isNaN(d) || d.getUTCMonth() !== +m[2] - 1 ? null : { y: +m[1], m: +m[2] - 1, d: +m[3], w: d.getUTCDay() }; };
+  UK.fmtTgl = function (iso, ar) {
+    var p = UK.tglParts(iso); if (!p) return '';
+    if (!ar) return HRI_ID[p.w] + ', ' + p.d + ' ' + BLN_ID[p.m] + ' ' + p.y;
+    var dg = function (n) { return String(n).replace(/\d/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[c]; }); };
+    return HRI_AR[p.w] + '، ' + dg(p.d) + ' ' + BLN_AR[p.m] + ' ' + dg(p.y);
+  };
   UK.setting = function (k, def) { var v = (D.pengaturan || {})[k]; return v === undefined || v === '' ? def : v; };
   UK.jsonSetting = function (k, def) { try { return JSON.parse(UK.setting(k, '')) || def; } catch (e) { return def; } };
 
