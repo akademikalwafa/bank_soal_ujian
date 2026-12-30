@@ -362,7 +362,7 @@
     '.dg{font-family:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif;color:#000;line-height:1.35}.dg.serif{font-family:"Caladea","Cambria","Times New Roman",serif}',
     '.dg.rtl{direction:rtl;font-family:"Noto Naskh Arabic","Plus Jakarta Sans",serif}.dg .ar{font-size:1.1em}',
     '.dg-top{display:flex;align-items:center;gap:14px;padding-bottom:8px}.dg-logo{display:block;width:auto;flex:0 0 auto;object-fit:contain}',
-    '.dg-t{flex:1;min-width:0;text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:.01em}.dg.rtl .dg-t{text-transform:none}',
+    '.dg-t{flex:1;min-width:0;text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:.01em}.dg.rtl,.dg.rtl *{letter-spacing:0!important;text-transform:none}',
     '.dg-rule{border:0;border-top:var(--rw,3px) solid #000;margin:0}',
     '.dg-id{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;padding:8px 0}.dg-col{display:grid;align-content:start;row-gap:5px}',
     '.dg-r{display:grid;grid-template-columns:var(--kw,8.6em) 1.1em minmax(0,1fr);align-items:baseline}.dg-r .k{font-weight:700}',
@@ -424,7 +424,7 @@
     var smtNo = meta.smtNo || '', prodi = PRODI_NAMA[meta.prodi] || meta.prodi || '';
     var lvl = rtl ? (smtNo ? toArDigits(smtNo) : '') : [prodi, smtNo].filter(Boolean).join(' / ');
     var tgl = [meta.hari, meta.tanggal].filter(Boolean).join(', ');
-    var jam = (meta.waktu || '') + (meta.waktu ? durasi(meta.waktu, rtl) : '');
+    var jam = (meta.waktu ? (rtl ? '\u2066' + meta.waktu + '\u2069' : meta.waktu) : '') + (meta.waktu ? durasi(meta.waktu, rtl) : '');   // jam tetap 10.00-11.40 (kiri-ke-kanan) di kop Arab
     var colA, colB;
     if (rtl) { colA = r(L.mk, meta.mk) + r(L.lvl, lvl) + r(L.time, jam); colB = r(L.dsn, meta.dosen) + r(L.day, tgl) + r(L.nm, '', true); }
     else { colA = r(L.mk, meta.mk) + r(L.lvl, lvl) + r(L.day, tgl) + r(L.nm, '', true); colB = r(L.dsn, meta.dosen) + (c.sifatOn === false ? '' : r(L.sf, meta.sifat)) + r(L.time, jam); }
