@@ -24,7 +24,8 @@
     var len = String(mk || '').length, k = p.h / 50, fs = (len > 60 ? 10 : len > 38 ? 12.5 : 15) * k;
     var tab = Math.min(p.w, Number(UK.setting(ar ? 'TAB_LABEL_AR' : 'TAB_LABEL_ID', 38)) || 38);
     var jn = ar ? (jenis === 'UAS' ? 'اختبار نهائي' : 'اختبار نصفي') : jenis;
-    var meta = [r.KELAS, [hari, waktu].filter(Boolean).join(ar ? ' / ' : ', ')].filter(Boolean).join(' · ');
+    var tgl = UK.fmtTgl(r['TGL_' + jenis], ar);       // tanggal ujian dari Data Jadwal (kosong bila belum diisi)
+    var meta = tgl ? [r.KELAS, [tgl, waktu].filter(Boolean).join(ar ? ' / ' : ' · ')].filter(Boolean).join(' · ') : [r.KELAS, [hari, waktu].filter(Boolean).join(ar ? ' / ' : ', ')].filter(Boolean).join(' · ');
     var cls = ar ? ' ar' : '';
     return '<div style="position:absolute;left:0;top:0;width:' + tab + 'mm;height:' + (7 * k) + 'mm;background:' + col + ';color:' + tc + ';font-weight:700;font-size:' + (10 * k) + 'pt;display:flex;align-items:center;justify-content:center;gap:2mm;border-bottom-right-radius:2mm">' + esc(r.PRODI || '—') + '<span style="font-weight:600;opacity:.9">' + esc(jn) + '</span></div>' +
       '<div style="position:absolute;inset:' + (8.5 * k) + 'mm ' + (3 * k) + 'mm ' + (2.5 * k) + 'mm ' + (3 * k) + 'mm;display:flex;flex-direction:column;justify-content:center;gap:' + (1.4 * k) + 'mm;' + (ar ? 'direction:rtl;text-align:right' : '') + '">' +
