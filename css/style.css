@@ -172,7 +172,7 @@ table.t .acts .btn{opacity:.65}table.t tr:hover .acts .btn{opacity:1}
   #main{margin-left:0;padding:calc(var(--top) + 16px) 14px 32px}
 }
 @media (max-width:640px){
-  .g2,.g3,.g4{grid-template-columns:1fr}
+  .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
   h1{font-size:20px}.card{padding:16px}
   .row.stack{flex-direction:column;align-items:stretch}
   .modal{max-height:calc(100vh - 16px)}.mask{padding:8px;align-items:flex-end}.modal{border-radius:16px 16px 0 0}

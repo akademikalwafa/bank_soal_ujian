@@ -164,13 +164,47 @@
     b.innerHTML = '<div class="alert info mb16">' + ic('info') + '<div>Kop ditempatkan di bagian atas halaman 1 lembar soal. Gunakan gambar lebar (rasio ±6:1, mis. 1700×280 px). Tidak punya kop siap pakai? Buat dengan <b>Pembuat Kop</b> di bawah.</div></div><div class="grid g3 mb16" id="kopGrid">' + SLOTS.map(function (s) {
       return '<div class="card"><div class="row"><h3 style="font-size:14px">' + s[1] + '</h3><span class="sp"></span>' + (UK.setting(s[2], '') ? UK.badge('Terpasang', 'ok') : UK.badge('Kosong', 'neu')) + '</div><div class="mt8" id="kp-' + s[0] + '" style="background:#F8FAFC;border:1px dashed var(--input);border-radius:8px;min-height:84px;display:grid;place-items:center;padding:6px;overflow:hidden"><div class="sk" style="width:100%;height:70px"></div></div><div class="row mt8"><label class="btn sec sm" style="cursor:pointer">' + ic('upload', 'sm') + 'Unggah<input type="file" accept="image/png,image/jpeg" hidden data-ch="kopUp" data-s="' + s[0] + '"></label>' + (UK.setting(s[2], '') ? '<button class="btn ghost sm" data-act="kopDel" data-s="' + s[0] + '">' + ic('trash-2', 'sm') + 'Hapus</button>' : '') + '</div></div>';
     }).join('') + '</div>' +
+      '<div class="card mb16"><div class="row wrap"><h3>Kop Digital</h3>' + UK.badge('Disarankan', 'ok') + '<span class="sp"></span><label class="row" style="gap:8px;cursor:pointer"><span class="switch"><input type="checkbox" id="kdOn"><i></i></span><span class="small">Pakai kop digital di Buat Soal</span></label></div><p class="muted small mt8">Logo + judul + identitas dua kolom + garis tebal, tersusun otomatis seperti contoh lembar ujian (Indonesia &amp; Arab). Judul ikut jenis ujian (UTS/UAS) dan tahun akademik. Logo diambil dari kartu <b>Logo</b> di atas.</p><div class="grid g2 mt16"><div class="col"><div class="b small">Judul kop Indonesia <span class="muted">(3 baris)</span></div><input class="in" id="kdT1"><input class="in" id="kdT2"><input class="in" id="kdT3"><div class="b small mt8">Judul kop Arab <span class="muted">(3 baris)</span></div><input class="in ar" dir="rtl" id="kdA1"><input class="in ar" dir="rtl" id="kdA2"><input class="in ar" dir="rtl" id="kdA3"><div class="small muted">Kata ganti: <code>{JENIS}</code> <code>{JENIS_AR}</code> <code>{TA}</code> <code>{SMT_AR}</code></div></div><div class="col"><div class="grid g2"><label class="f">Ukuran judul (pt)<input class="in" type="number" step="0.5" id="kdSize"></label><label class="f">Ukuran identitas (pt)<input class="in" type="number" step="0.5" id="kdIdSize"></label><label class="f">Tebal garis (px)<input class="in" type="number" step="0.5" id="kdRule"></label><label class="f">Tinggi logo (px)<input class="in" type="number" id="kdLogoH"></label><label class="f">Jenis huruf<select class="in" id="kdFont"><option value="sans">Sans — Plus Jakarta Sans</option><option value="serif">Serif — Caladea</option></select></label><label class="f">Sifat ujian (awal)<input class="in" id="kdSifat" placeholder="Tutup Buku"></label></div><div class="row wrap mt16"><button class="btn" data-act="kdSave">' + ic('save') + 'Simpan Kop Digital</button><button class="btn ghost" data-act="kdReset">Kembalikan standar</button></div></div></div><div class="grid g2 mt16"><div style="min-width:0"><div class="small b mb8">Pratinjau Indonesia</div><div id="kdPvI" style="max-width:100%;background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden"></div></div><div style="min-width:0"><div class="small b mb8">Pratinjau Arab</div><div id="kdPvA" style="max-width:100%;background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden"></div></div></div></div>' +
       '<div class="card"><h3>Pembuat Kop</h3><p class="muted small">Isi teks, pakai logo yang sudah diunggah, lalu simpan sebagai gambar kop.</p><div class="grid g2 mt16"><div class="col"><label class="f">Nama institusi<input class="in" id="kcN" value="' + esc(cfg.nama || 'SEKOLAH TINGGI ILMU SYARIAH AL WAFA') + '"></label><label class="f">Baris 2 <span class="hint">mis. izin / akreditasi</span><input class="in" id="kcB2" value="' + esc(cfg.b2 || '') + '"></label><label class="f">Alamat<input class="in" id="kcA" value="' + esc(cfg.alamat || '') + '"></label><label class="f">Kontak<input class="in" id="kcK" value="' + esc(cfg.kontak || '') + '" placeholder="Telp • Email • Website"></label><label class="f">Nama institusi (Arab) <span class="hint">untuk kop Arab</span><input class="in ar" dir="rtl" id="kcAr" value="' + esc(cfg.arab || '') + '"></label><label class="f">Alamat (Arab)<input class="in ar" dir="rtl" id="kcAA" value="' + esc(cfg.alamatArab || '') + '"></label></div><div><div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px"><canvas id="kcC" style="width:100%;display:block"></canvas></div><div class="row wrap mt8"><select class="in" id="kcS" style="width:auto"><option value="ID">Simpan ke UTS &amp; UAS (Indonesia)</option><option value="AR">Simpan ke UTS &amp; UAS (Arab)</option><option value="UTS">Hanya UTS Indonesia</option><option value="UAS">Hanya UAS Indonesia</option><option value="UTS_AR">Hanya UTS Arab</option><option value="UAS_AR">Hanya UAS Arab</option></select><button class="btn" data-act="kcSave">' + ic('save') + 'Buat &amp; Simpan</button></div></div></div></div>';
+    kdInit(b);
     UK.kopData().then(function (k) {
       SLOTS.forEach(function (s) { var box = UK.$('#kp-' + s[0], b); if (box) box.innerHTML = k[s[0]] ? '<img src="' + k[s[0]] + '" style="max-width:100%;max-height:120px" alt="">' : '<span class="muted small">belum ada</span>'; });
       kcDraw();
     });
     ['kcN', 'kcB2', 'kcA', 'kcK', 'kcAr', 'kcAA'].forEach(function (id) { UK.$('#' + id, b).addEventListener('input', UK.debounce(kcDraw, 150)); });
   }
+
+  /* ---- Kop Digital ---- */
+  var KD_IDS = { kdT1: 't1', kdT2: 't2', kdT3: 't3', kdA1: 'a1', kdA2: 'a2', kdA3: 'a3', kdSize: 'size', kdIdSize: 'idSize', kdRule: 'ruleW', kdLogoH: 'logoH', kdFont: 'font', kdSifat: 'sifat' };
+  function kdRead() {
+    var d = {}; Object.keys(KD_IDS).forEach(function (id) { var v = val(id); d[KD_IDS[id]] = /size|idSize|ruleW|logoH/i.test(KD_IDS[id]) ? (+v || undefined) : v; });
+    d.on = UK.$('#kdOn').checked; return d;
+  }
+  function kdFill(d) { Object.keys(KD_IDS).forEach(function (id) { var n = UK.$('#' + id); if (n) n.value = d[KD_IDS[id]] == null ? '' : d[KD_IDS[id]]; }); var on = UK.$('#kdOn'); if (on) on.checked = d.on !== false; }
+  function kdPv() {
+    if (!window.Rapi || !UK.$('#kdPvI')) return; var d = kdRead(), R = window.Rapi;
+    var base = { jenis: 'UTS', per: UK.periode().ta ? UK.periode() : { ta: '2026/2027', smt: 'Ganjil' }, dig: d, logo: kopCache && kopCache.LOGO || '', prodi: 'HES', smtNo: '3', sifat: d.sifat || 'Tutup Buku' };
+    var mi = Object.assign({}, base, { mk: 'Ushul Fikih I', dosen: 'Refki Saputra, M.P.I, M.Hum', hari: 'Senin', tanggal: '2 November 2026', waktu: '08.00 - 09.40' });
+    var ma = Object.assign({}, base, { smtNo: '1', mk: 'اللغة الإنجليزية ١', dosen: 'أ. رجال الدين', hari: 'السبت', tanggal: '٧ نوفمبر ٢٠٢٦', waktu: '١٠:٠٠ - ١١:٤٠' });
+    [['kdPvI', mi, false], ['kdPvA', ma, true]].forEach(function (x) {
+      R.headerBlock(x[1], { arab: x[2], mt: 6, ml: 15, mr: 15, margin: 15 }).then(function (blk) {
+        var box = UK.$('#' + x[0]); if (!box) return; var sc = Math.min(1, (box.clientWidth || 400) / 794); blk.el.style.transform = 'scale(' + sc + ')'; blk.el.style.transformOrigin = 'top left';
+        box.style.height = Math.ceil(blk.h * sc) + 'px'; box.innerHTML = ''; box.appendChild(blk.el);
+      });
+    });
+  }
+  function kdInit(b) {
+    UK.need('rapikan').then(function () {
+      var d = Object.assign({}, window.Rapi.DEFAULT_DIG, UK.jsonSetting('KOPCFG', {}).dig || {}); kdFill(d); kdPv();
+      var go = UK.debounce(kdPv, 200); Object.keys(KD_IDS).concat(['kdOn']).forEach(function (id) { var n = UK.$('#' + id, b); if (n) { n.addEventListener('input', go); n.addEventListener('change', go); } });
+      UK.kopData().then(function () { kdPv(); });
+    });
+  }
+  Acts.kdReset = function () { kdFill(window.Rapi.DEFAULT_DIG); kdPv(); };
+  Acts.kdSave = function (t) {
+    var cfg = UK.jsonSetting('KOPCFG', {}); cfg.dig = kdRead(); t.disabled = true;
+    UK.api('saveSet', { pairs: { KOPCFG: JSON.stringify(cfg) } }).then(function (r) { t.disabled = false; if (!r.success) return UK.err(r); UK.setSlice('pengaturan', r.data); UK.saveBootCache(); UK.toast('Kop digital disimpan.', 'ok'); });
+  };
   function resizeImg(file, maxW) {
     return new Promise(function (res, rej) {
       var img = new Image(), url = URL.createObjectURL(file);
@@ -218,7 +252,7 @@
     kcDraw();
     setTimeout(function () {
       UK.$('#kcC').toBlob(function (bl) {
-        UK.api('saveSet', { pairs: { KOPCFG: JSON.stringify(cfg) } });
+        UK.api('saveSet', { pairs: { KOPCFG: JSON.stringify(Object.assign({}, UK.jsonSetting('KOPCFG', {}), cfg)) } });
         slots.reduce(function (p, s) { return p.then(function () { return uploadKop(s, bl, 'image/png'); }); }, Promise.resolve()).then(function () { t.disabled = false; t.classList.remove('load'); redo(); UK.toast('Kop dibuat &amp; disimpan ke ' + slots.join(', ') + '.', 'ok'); }, function (e) { t.disabled = false; t.classList.remove('load'); UK.toast(esc(e.message), 'err'); });
       }, 'image/png');
     }, 350);
@@ -237,7 +271,7 @@
   }
   Acts.fSave = function (t) {
     var v = { kolom: +val('fK'), font: +val('fF'), spasi: +val('fS'), margin: Math.max(8, Math.min(30, +val('fM') || 15)), gaya: val('fG'), target: Math.max(1, Math.min(12, +val('fT') || 4)), renumber: UK.$('#fR').checked };
-    t.disabled = true; UK.api('saveSet', { pairs: { PRESET_RAPI: JSON.stringify(v) } }).then(function (r) { t.disabled = false; if (!r.success) return UK.err(r); UK.setSlice('pengaturan', r.data); UK.saveBootCache(); UK.toast('Preset disimpan.', 'ok'); });
+    t.disabled = true; UK.api('saveSet', { pairs: { PRESET_RAPI: JSON.stringify(Object.assign({}, UK.jsonSetting('PRESET_RAPI', {}), v)) } }).then(function (r) { t.disabled = false; if (!r.success) return UK.err(r); UK.setSlice('pengaturan', r.data); UK.saveBootCache(); UK.toast('Preset disimpan.', 'ok'); });
   };
 
   /* ============== LABEL ============== */
